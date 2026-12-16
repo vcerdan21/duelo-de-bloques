@@ -21,7 +21,12 @@ Salen dentro de un bloque de las piezas y se activan al borrar su línea. Si vas
 | Estrella | Puntos dobles en esa jugada |
 | Hielo | Congela al rival 5 segundos |
 | Bloques falsos | Le caen 3 bloques de piedra al rival |
-| Escudo | Para el siguiente ataque, hielo o bloques falsos |
+| Escudo | Para lo siguiente que te mande el rival |
+| Ladrón | Le quitas al rival la mitad de su barra de ataque |
+| Pieza maldita | Una pieza del rival se vuelve grande e incómoda (siempre una que aún quepa) |
+| Terremoto | Desliza una fila del rival y le descoloca los huecos |
+| Reconstruir | Recuperas una línea perdida de tu campo (solo sale si has perdido alguna) |
+| Imán | Tus bloques caen y tapan huecos; si completan filas, se rompen en cascada |
 
 ## Archivos
 
