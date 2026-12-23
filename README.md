@@ -55,7 +55,7 @@ El menú de inicio tiene tu nombre, tu nivel con el premio del siguiente, la rac
 - **Subir de nivel**: monedas, un cofre de oro y, en los niveles 10, 20 y 30, un premio exclusivo que no se vende (marco animado, título Veterano y tema Aurora).
 - **Racha**: al séptimo día seguido jugando sale el cofre de la semana.
 - **Cofres** (caben 4 en la mochila): monedas, potenciadores y a veces algo de la tienda.
-- **Tienda**: temas de bloques, marcos y fondos de tablero, con una oferta cada día. Solo cambian cómo se ve el juego.
+- **Tienda**: temas de bloques, marcos, fondos de tablero, avatares y títulos, con una oferta cada día. Solo cambian cómo se ve el juego. El catálogo está en `SHOP`, dentro de `index.html`.
 - **Mochila**: potenciadores que se llevan a una partida (uno por partida, se gasta al empezar). Contra un amigo no se usan.
 
 | Potenciador | Efecto | Dónde vale |
