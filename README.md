@@ -6,9 +6,28 @@ Juega en https://vcerdan21.github.io/duelo-de-bloques/
 
 ## Modos
 
-- **Máquina**: contra la IA (fácil, normal, difícil). Funciona sin conexión.
-- **Clásico**: sin rival, a por tu récord. Funciona sin conexión.
+- **Historia**: 50 niveles en 5 mundos, cada vez más difíciles. Funciona sin conexión.
+- **Clásico**: sin rival, a por tu récord (uno por tamaño de campo). Por fases: cada una da un cambio de piezas. La partida se guarda sola. Funciona sin conexión.
+- **Máquina**: duelo libre contra la IA (fácil, normal, difícil, experto). Funciona sin conexión.
 - **Amigo**: online con un código de sala de 4 letras. Funciona entre redes distintas (wifi contra datos móviles).
+
+## Modo historia
+
+| Tipo de nivel | Qué hay que hacer |
+|---|---|
+| Puntos (`pts`) | Llegar a X puntos con las jugadas contadas |
+| Rescate (`gem`) | Romper todos los cristales de un tablero casi cerrado |
+| Puzle (`puz`) | Vaciar el tablero o romper los cristales con piezas fijas; se puede deshacer y pedir pista |
+| Duelo (`duel`) | 1 contra 1 contra un rival con su ritmo y sus power-ups; el nivel 10 de cada mundo es un jefe |
+
+Desde el mundo 2, algunos niveles tienen peligros cada pocas jugadas: caen piedras, terremotos, piezas malditas o el campo se encoge.
+Cada nivel da de 1 a 3 estrellas. Tras 4 derrotas en el mismo nivel se puede saltar.
+
+El mapa es un camino que sube por los cinco mundos, dibujado en SVG dentro de `index.html`: `SCENES` tiene el paisaje de cada mundo, `ART` los adornos y `GATES` las puertas entre mundos.
+
+Los niveles están en la lista `LEVELS` de `index.html`: `n` tamaño del campo, `goal` puntos, `mv` jugadas, `e` jugadas sobrantes para 2 y 3 estrellas,
+`b` tablero inicial (`#` bloque, `o` piedra, `*` cristal), `h` piezas del puzle, `s` su solución, `hz` peligro, `hard` y `help` lo difíciles que salen las piezas.
+En los duelos, `min`/`max` es lo que tarda el rival (ms), `noise` cuánto se equivoca y `fx` cuántos puntos necesita él para atacar respecto a ti.
 
 ## Power-ups
 
@@ -27,6 +46,27 @@ Salen dentro de un bloque de las piezas y se activan al borrar su línea. Si vas
 | Terremoto | Desliza una fila del rival y le descoloca los huecos |
 | Reconstruir | Recuperas una línea perdida de tu campo (solo sale si has perdido alguna) |
 | Imán | Tus bloques caen y tapan huecos; si completan filas, se rompen en cascada |
+
+## Perfil, monedas, cofres, tienda y mochila
+
+El menú de inicio tiene tu nombre, tu nivel con el premio del siguiente, la racha de la semana y el botón de jugar siempre a la vista.
+
+- **Monedas**: ganar un duelo da 40 (80 con racha de 2 días o más) y un cofre de plata; perder da 10. Clásico y la historia también dan monedas.
+- **Subir de nivel**: monedas, un cofre de oro y, en los niveles 10, 20 y 30, un premio exclusivo que no se vende (marco animado, título Veterano y tema Aurora).
+- **Racha**: al séptimo día seguido jugando sale el cofre de la semana.
+- **Cofres** (caben 4 en la mochila): monedas, potenciadores y a veces algo de la tienda.
+- **Tienda**: temas de bloques, marcos y fondos de tablero, con una oferta cada día. Solo cambian cómo se ve el juego.
+- **Mochila**: potenciadores que se llevan a una partida (uno por partida, se gasta al empezar). Contra un amigo no se usan.
+
+| Potenciador | Efecto | Dónde vale |
+|---|---|---|
+| Escudo inicial | Para el primer ataque del rival | Máquina e historia |
+| Bomba inicial | Una de tus primeras piezas trae una bomba | Máquina, historia y clásico |
+| Línea de más | La primera línea que te quiten vuelve sola | Máquina e historia |
+| Cambio extra | Un cambio de piezas más | Clásico |
+
+Todo se guarda en el móvil (`duelo-tienda-v1` en el almacenamiento del navegador).
+Contra la máquina el rival es simplemente «La máquina», sin cara ni nombre; los personajes solo salen en la historia.
 
 ## Archivos
 
