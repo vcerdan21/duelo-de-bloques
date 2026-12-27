@@ -2,7 +2,7 @@
 
 Bloques 1 contra 1 en tiempo real. Borras líneas, encadenas combos y, cada X puntos, le quitas una línea del campo a tu rival.
 
-Juega en https://vcerdan21.github.io/duelo-de-bloques/
+Juega en https://row-crash.vcerdan21.workers.dev
 
 ## Modos
 
@@ -76,10 +76,11 @@ Contra la máquina el rival es simplemente «La máquina», sin cara ni nombre; 
 
 ## Cómo funciona el modo amigo
 
-Los dos móviles no se conectan directamente entre sí (eso fallaba entre redes distintas): se hablan a través de servidores
-de mensajes públicos (MQTT sobre WebSocket: EMQX, HiveMQ, Mosquitto y Eclipse). El juego se conecta a los cuatro a la vez y
-cada mensaje viaja por todos, así que si uno se cae la partida sigue. Los mensajes importantes (ataques, fin de ronda…)
-se repiten hasta que el otro confirma que le han llegado.
+Los dos móviles no se conectan directamente entre sí (eso fallaba entre redes distintas): se hablan a través de una sala en
+nuestro propio servidor de Cloudflare (`servidor/salas.js`, un Durable Object por sala). La sala solo pasa los mensajes de uno
+a otro; no guarda partidas ni datos personales. En `index.html` la conexión es `salaLink`; si se corta, vuelve sola, y lo
+importante (ataques, fin de ronda) se repite hasta que el otro confirma que le ha llegado.
 
-Para publicar en Google Play conviene cambiar esos servidores públicos por uno propio (por ejemplo Supabase Realtime):
-basta con sustituir la lista `RELAYS` y la función `mqttLink` de `index.html`.
+La configuración está en `wrangler.jsonc`. Para probarlo en local: `npx wrangler dev`.
+La copia de GitHub Pages no tiene servidor y usa las salas de https://row-crash.vcerdan21.workers.dev.
+Si se estrena dominio hay que cambiar `WEB` y la dirección de `og:image` en `index.html`.

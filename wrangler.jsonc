@@ -1,6 +1,11 @@
 {
   // Configuración de Cloudflare. "name" debe ser igual que el nombre del proyecto en su panel.
   "name": "row-crash",
+  "main": "servidor/salas.js",
   "compatibility_date": "2026-12-22",
-  "assets": { "directory": "." }
+  // El juego (archivos de la web)
+  "assets": { "directory": "." },
+  // Las salas del modo Amigo
+  "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Sala" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }]
 }

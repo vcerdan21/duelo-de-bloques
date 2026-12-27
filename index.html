@@ -9,7 +9,7 @@
 <meta property="og:title" content="ROW CRASH 1vs1">
 <meta property="og:description" content="Borra líneas, encadena combos y encoge el tablero de tu rival. Gratis y sin descargar nada, en el móvil o el ordenador.">
 <!-- La imagen necesita la dirección completa: cambiarla al estrenar dominio -->
-<meta property="og:image" content="https://vcerdan21.github.io/duelo-de-bloques/portada-compartir.jpg">
+<meta property="og:image" content="https://row-crash.vcerdan21.workers.dev/portada-compartir.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -3437,71 +3437,57 @@ $("againBtn").addEventListener("click", () => {
 $("menuBtn").addEventListener("click", goMenu);
 
 // ---------- Modo amigo ----------
-// Los dos móviles hablan a través de servidores de mensajes públicos (MQTT sobre WebSocket), no directamente entre sí.
-// Así funciona entre redes distintas (wifi de casa contra datos móviles), que era donde fallaba la conexión directa.
-// Se conecta a varios servidores a la vez y cada mensaje viaja por todos: si uno se cae, la partida sigue por otro.
-const RELAYS = (() => {
-  try {
-    const q = new URLSearchParams(location.search).get("relay");          // solo para pruebas en local
-    if (q && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(q)) return [q];
-  } catch (e) {}
-  return ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt"];
-})();
-const TOPIC = "duelo-bloques/v3/";
-// Cliente MQTT mínimo (3.1.1, sin garantías de entrega: de eso se encarga la capa de arriba)
-function mqttLink(url, topic, onMsg, onChange){
-  const enc = new TextEncoder(), dec = new TextDecoder();
-  let ws = null, buf = new Uint8Array(0), alive = true, up = false, ping = 0, retry = 0, tries = 0, guard = 0;
-  const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
-  const pkt = (type, body) => { const len = []; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; len.push(d); } while (n); return new Uint8Array([type, ...len, ...body]); };
-  const put = bytes => { if (ws && ws.readyState === 1){ try { ws.send(bytes); return true; } catch (e) {} } return false; };
+// Los dos móviles hablan a través de una sala en nuestro propio servidor (Cloudflare, servidor/salas.js), no directamente entre sí.
+// Así funciona entre redes distintas (wifi de casa contra datos móviles).
+const WEB = "https://row-crash.vcerdan21.workers.dev/";
+const FUERA = location.protocol === "file:" || /(^|\.)github\.io$/.test(location.hostname);   // copia sin servidor propio: usa el de la web buena
+const SALAS = (FUERA ? WEB : location.origin + "/").replace(/^http/, "ws") + "sala/";
+// Conexión con la sala. Si se corta, vuelve sola; lo importante lo repite la capa de arriba hasta que llega.
+function salaLink(code, host, onMsg, onChange, onRefuse){
+  const url = SALAS + code + "?id=" + NET.id + (host ? "&crea=1" : "");
+  let ws = null, alive = true, up = false, rx = 0, retry = 0, tries = 0, guard = 0;
   function open(){
     if (!alive) return;
+    clearTimeout(retry);
     let me;
-    try { me = ws = new WebSocket(url, "mqtt"); } catch (e) { ws = null; return again(); }
-    me.binaryType = "arraybuffer"; buf = new Uint8Array(0);
-    clearTimeout(guard); guard = setTimeout(() => { if (ws === me && !up){ try { me.close(); } catch (e) {} drop(me); } }, 9000);
-    me.onopen = () => { if (ws === me) put(pkt(0x10, [...str("MQTT"), 4, 2, 0, 30, ...str("duelo" + Math.random().toString(36).slice(2, 12))])); };
-    me.onmessage = e => { if (ws === me && e.data instanceof ArrayBuffer) feed(new Uint8Array(e.data)); };
-    me.onclose = () => drop(me);
-    me.onerror = () => drop(me);
+    try { me = ws = new WebSocket(url); } catch (e) { ws = null; return again(); }
+    clearTimeout(guard); guard = setTimeout(() => { if (ws === me && !up) cut(); }, 8000);
+    me.onopen = () => { if (ws !== me) return; up = true; tries = 0; rx = performance.now(); clearTimeout(guard); onChange(); };
+    me.onmessage = e => {
+      if (ws !== me) return;
+      rx = performance.now();
+      if (e.data === "pong") return;
+      let m = null; try { m = JSON.parse(e.data); } catch (x) {}
+      if (m) onMsg(m);
+    };
+    me.onclose = e => { if (ws === me && (e.code === 4008 || e.code === 4009)){ ws = null; up = false; onRefuse(e.code); } else drop(me); };
   }
   function drop(me){
     if (ws !== me) return;
-    ws = null; clearTimeout(guard); clearInterval(ping);
+    ws = null; clearTimeout(guard);
     if (up){ up = false; onChange(); }
     again();
   }
-  function again(){ if (!alive) return; tries++; clearTimeout(retry); retry = setTimeout(open, Math.min(8000, 700 * tries)); }
-  function feed(chunk){
-    const m = new Uint8Array(buf.length + chunk.length); m.set(buf); m.set(chunk, buf.length); buf = m;
-    for (;;){
-      if (buf.length < 2) return;
-      let len = 0, mul = 1, i = 1, more = true;
-      while (more){ if (i >= buf.length) return; if (i > 4){ buf = new Uint8Array(0); return; } const d = buf[i++]; len += (d & 127) * mul; mul *= 128; more = (d & 128) !== 0; }
-      if (buf.length < i + len) return;
-      handle(buf[0], buf.subarray(i, i + len)); buf = buf.slice(i + len);
-    }
+  function cut(){ const w = ws; if (!w) return; drop(w); try { w.close(4000); } catch (e) {} }
+  function again(){ if (!alive) return; tries++; clearTimeout(retry); retry = setTimeout(open, Math.min(6000, 500 * tries)); }
+  // Si no llega nada, se pregunta; si tampoco contesta, es que la conexión está muerta y se abre otra
+  function check(){
+    if (!alive || !up) return;
+    const quiet = performance.now() - rx;
+    if (quiet > 12000) cut(); else if (quiet > 4500){ try { ws.send("ping"); } catch (e) {} }
   }
-  function handle(h, body){
-    const t = h >> 4;
-    if (t === 2){                                        // CONNACK: conectado → suscribirse a la sala
-      if (body[1] === 0) put(pkt(0x82, [0, 1, ...str(topic), 0])); else if (ws){ try { ws.close(); } catch (e) {} }
-    } else if (t === 9){                                 // SUBACK: listo para enviar y recibir
-      up = true; tries = 0; clearTimeout(guard);
-      clearInterval(ping); ping = setInterval(() => put(new Uint8Array([0xC0, 0])), 20000);
-      onChange();
-    } else if (t === 3){                                 // PUBLISH
-      let off = 2 + ((body[0] << 8) | body[1]); if (h & 6) off += 2;
-      let msg = null; try { msg = JSON.parse(dec.decode(body.subarray(off))); } catch (e) {}
-      if (msg) onMsg(msg);
-    }
-  }
+  const timer = setInterval(check, 2500);
+  const wake = () => { if (!alive || document.hidden) return; if (!ws){ tries = 0; open(); } else check(); };
+  document.addEventListener("visibilitychange", wake); addEventListener("online", wake);
   open();
   return {
     get up(){ return up; },
-    send(obj){ return up && put(pkt(0x30, [...str(topic), ...enc.encode(JSON.stringify(obj))])); },
-    close(){ alive = false; up = false; clearTimeout(retry); clearTimeout(guard); clearInterval(ping); const w = ws; ws = null; if (w){ try { w.send(new Uint8Array([0xE0, 0])); } catch (e) {} try { w.close(); } catch (e) {} } }
+    send(obj){ if (!up || !ws || ws.readyState !== 1) return false; try { ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; } },
+    close(){
+      alive = false; up = false; clearTimeout(retry); clearTimeout(guard); clearInterval(timer);
+      document.removeEventListener("visibilitychange", wake); removeEventListener("online", wake);
+      const w = ws; ws = null; if (w){ try { w.close(1000); } catch (e) {} }
+    }
   };
 }
 
@@ -3527,7 +3513,7 @@ function netOpen(code, host){
   Object.assign(NET, { code, host, foe: null, ready: false, epoch: 0, inMatch: false, lastRx: 0, lastTx: 0, weak: false });
   NET.seen.clear(); NET.pend.clear();
   setBusy(true);
-  NET.links = RELAYS.map(u => mqttLink(u, TOPIC + code, onPacket, onLinks));
+  NET.links = [salaLink(code, host, onPacket, onLinks, onRefuse)];
   NET.beat = setInterval(netBeat, 700);
   NET.openT = setTimeout(() => { if (!NET.ready){ leaveRoom(); netMsg(navigator.onLine === false ? "No tienes conexión a internet. Contra la máquina y en clásico puedes jugar sin conexión." : "No se ha podido conectar con el servidor de salas. Revisa tu internet y prueba otra vez."); } }, 12000);
 }
@@ -3541,8 +3527,24 @@ function onLinks(){
   } else {
     netMsg("Buscando la sala " + NET.code + "…");
     sayHello(); NET.helloT = setInterval(sayHello, 1200);
-    NET.joinT = setTimeout(() => { if (!NET.foe){ leaveRoom(); netMsg("No encuentro esa sala. Comprueba el código o pide a tu amigo que cree una nueva."); } }, 12000);
   }
+}
+const NO_SALA = "No encuentro esa sala. Comprueba el código o pide a tu amigo que cree una nueva.";
+function onRefuse(code){
+  if (code === 4009 && NET.host) return hostRoom();                      // ese código ya lo usa otra sala: se prueba con otro
+  leaveRoom(); netMsg("Esa sala ya tiene dos jugadores.");
+}
+// Lo que dice el propio servidor a quien entra: si la sala existe o no
+function onSala(st){
+  if (NET.host || NET.foe) return;
+  clearTimeout(NET.joinT);
+  if (st !== "abierta"){ leaveRoom(); return netMsg(NO_SALA); }
+  const code = NET.code;
+  NET.joinT = setTimeout(() => {
+    if (NET.foe || NET.code !== code) return;
+    netMsg("La sala existe, pero tu amigo no responde. Dile que vuelva al juego: empezará sola.");
+    NET.joinT = setTimeout(() => { if (!NET.foe){ leaveRoom(); netMsg("Tu amigo no ha vuelto a la sala. Pídele que cree una nueva."); } }, 170000);
+  }, 6000);
 }
 function sayHello(){ if (!NET.foe) netSend("hello", {}); }
 function netBeat(){
@@ -3561,6 +3563,7 @@ function foeGone(){
   onFoeLeft();
 }
 function onPacket(m){
+  if (m && typeof m.sala === "string") return onSala(m.sala);
   if (!m || typeof m !== "object" || typeof m.s !== "string" || m.s === NET.id || typeof m.t !== "string") return;
   if (m.to && m.to !== NET.id) return;
   if (NET.foe){
@@ -3603,7 +3606,7 @@ function leaveRoom(){
 }
 function hostRoom(){ netMsg("Creando sala…"); netOpen(newCode(), true); }
 function joinRoom(code){ netMsg("Conectando…"); netOpen(code, false); }
-function inviteLink(){ return location.origin + location.pathname + "?sala=" + NET.code; }
+function inviteLink(){ return (FUERA ? WEB : location.origin + location.pathname) + "?sala=" + NET.code; }
 // Solo quien crea la sala arranca las rondas; manda el marcador para que los dos vayáis sincronizados
 function sendStart(fresh){
   if (!NET.foe) return;
