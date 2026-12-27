@@ -1,0 +1,6 @@
+{
+  // Configuración de Cloudflare. "name" debe ser igual que el nombre del proyecto en su panel.
+  "name": "row-crash",
+  "compatibility_date": "2026-12-22",
+  "assets": { "directory": "." }
+}

@@ -1,17 +1,16 @@
 // Service worker: guarda el juego en el dispositivo para que abra como app y funcione sin conexión
 // (historia, contra la máquina y modo clásico; el modo amigo sí necesita internet).
 // Sube el número de versión cada vez que cambies archivos para forzar la actualización.
-const CACHE = 'duelo-v15';
+const CACHE = 'duelo-v16';
 const FILES = [
   './',
-  './index.html',
   './manifest.webmanifest',
   './fonts/rubik.woff2',
   './icons/logo.png',
-  './icons/icon-192-v2.png',
-  './icons/icon-512-v2.png',
-  './icons/icon-maskable-512-v2.png',
-  './icons/apple-touch-icon-v2.png'
+  './icons/icon-192-v3.png',
+  './icons/icon-512-v3.png',
+  './icons/icon-maskable-512-v3.png',
+  './icons/apple-touch-icon-v3.png'
 ];
 
 self.addEventListener('install', e => {
@@ -50,10 +49,10 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       fetchFast(req, 3000)
         .then(res => {
-          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
           return res;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true }).then(hit => hit || caches.match('./')).then(hit => hit || fetch(req)))
+        .catch(() => caches.match('./', { ignoreSearch: true }).then(hit => hit || fetch(req)))
     );
     return;
   }

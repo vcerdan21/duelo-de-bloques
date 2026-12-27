@@ -4,17 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#131b5c">
-<meta name="description" content="Block blast 1 contra 1: borra líneas, encadena combos y encoge el tablero de tu rival. Con modo historia de 50 niveles, power-ups, contra la máquina, contra un amigo o en clásico.">
-<title>Duelo de Bloques</title>
+<meta name="description" content="ROW CRASH 1vs1: borra líneas, encadena combos y encoge el tablero de tu rival. Con modo historia de 50 niveles, power-ups, contra la máquina, contra un amigo o en clásico.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ROW CRASH 1vs1">
+<meta property="og:description" content="Borra líneas, encadena combos y encoge el tablero de tu rival. Gratis y sin descargar nada, en el móvil o el ordenador.">
+<!-- La imagen necesita la dirección completa: cambiarla al estrenar dominio -->
+<meta property="og:image" content="https://vcerdan21.github.io/duelo-de-bloques/portada-compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>ROW CRASH</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v3.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v3.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Duelo">
+<meta name="apple-mobile-web-app-title" content="ROW CRASH">
 <style>
-/* Duelo de Bloques · hielo (tú, azul) contra fuego (rival, rojo) sobre azul noche; bloques con volumen y un único acento dorado.
+/* ROW CRASH · hielo (tú, azul) contra fuego (rival, rojo) sobre azul noche; bloques con volumen y un único acento dorado.
    Maquetación: en móvil, rival en una tira arriba, tu tablero grande y las piezas sueltas debajo; en pantalla ancha, dos columnas. */
 @font-face{font-family:"Rubik";src:url("fonts/rubik.woff2") format("woff2");font-weight:300 900;font-style:normal;font-display:swap}
 :root{
@@ -688,7 +696,7 @@ body[data-fondo]:not([data-fondo="noche"]) .you-panel .cell:not(.full):not(.dead
 <div class="amb" aria-hidden="true"><i style="--x:6%;--s:46px;--d:38s;--dl:-4s;--sx:30px"></i><i style="--x:22%;--s:26px;--d:29s;--dl:-17s;--sx:-24px"></i><i style="--x:41%;--s:62px;--d:47s;--dl:-30s;--sx:18px"></i><i style="--x:58%;--s:30px;--d:33s;--dl:-9s;--sx:-30px"></i><i style="--x:73%;--s:52px;--d:42s;--dl:-22s;--sx:26px"></i><i style="--x:88%;--s:24px;--d:27s;--dl:-13s;--sx:-16px"></i><i style="--x:33%;--s:20px;--d:24s;--dl:-2s;--sx:14px"></i><i style="--x:81%;--s:36px;--d:36s;--dl:-27s;--sx:-22px"></i></div>
 
 <header>
-  <h1><img src="icons/icon-192-v2.png" alt="" width="34" height="34"><span class="ttl"><span>Duelo de Bloques</span><span class="chip" id="diffChip">Normal</span></span></h1>
+  <h1><img src="icons/icon-192-v3.png" alt="" width="34" height="34"><span class="ttl"><span>ROW CRASH</span><span class="chip" id="diffChip">Normal</span></span></h1>
   <div class="hbtns">
     <button class="installbtn" id="installBtn" type="button" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
@@ -733,7 +741,7 @@ body[data-fondo]:not([data-fondo="noche"]) .you-panel .cell:not(.full):not(.dead
 <div class="count" id="count" hidden></div>
 <div class="overlay" id="overlay">
   <div class="card" id="startCard">
-    <div class="brand"><img src="icons/logo.png" alt="" width="132" height="132"><h2>Duelo de Bloques</h2></div>
+    <div class="brand"><img src="icons/logo.png" alt="" width="132" height="132"><h2>ROW CRASH</h2></div>
     <p class="lead" id="leadTxt">Borra líneas para encoger el tablero de tu rival.</p>
     <div class="meta" id="metaBox">
       <div class="lv" id="lvNum" aria-label="Nivel">1</div>
@@ -2277,7 +2285,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden){ NET.lastRx = performance.now(); SFX.ctx && SFX.init(); }
 });
 
-// ---------- Arrastrar piezas (al estilo Block Blast) ----------
+// ---------- Arrastrar piezas ----------
 // La pieza sigue al dedo un poco por encima de él. Va a la casilla que tiene debajo; si ahí no cabe, al hueco válido pegado.
 // Al soltarla vuela a su sitio en un instante; si no hay sitio (o solo la has tocado sin moverla), vuelve sola a la bandeja.
 let drag = null, flyBack = -1;
@@ -3713,7 +3721,7 @@ $("joinBtn").addEventListener("click", () => {
 $("codeIn").addEventListener("keydown", e => { if (e.key === "Enter") $("joinBtn").click(); });
 $("shareBtn").addEventListener("click", async () => {
   const url = inviteLink();
-  if (navigator.share) { try { await navigator.share({ title: "Duelo de Bloques", text: "Te reto a un Duelo de Bloques. Sala " + NET.code, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  if (navigator.share) { try { await navigator.share({ title: "ROW CRASH", text: "Te reto a ROW CRASH 1vs1. Sala " + NET.code, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); netMsg("Enlace copiado. Pégaselo a tu amigo por WhatsApp."); }
   catch (e) { netMsg("Copia este enlace: " + url); }
 });
@@ -4122,7 +4130,7 @@ const SCR = {
     else if (m === "online") main = online();
     else main = `${rules()}<button class="play stick" data-act="#playBtn">Jugar<small>Si ganas: ${streakNow() >= 2 ? "80 monedas (doble por tu racha)" : "40 monedas"} y un cofre</small></button>`;
     return `<div class="top"><button data-go="profile" aria-label="Tu perfil" class="me">${avatar(46)}<span class="who sp"><b>${esc(myName())}</b><span>${H.name ? (title() ? `<span class="ttl">${esc(title())}</span>` : `Nivel ${L.l}, ${rankOf(L.l)}`) : "Toca para poner tu nombre"}</span></span></button>${coinsPill()}</div>
-      <div class="brand" style="--lg:84px"><img src="icons/logo.png" alt=""><h1>Duelo de Bloques</h1></div>
+      <div class="brand" style="--lg:84px"><img src="icons/logo.png" alt=""><h1>ROW CRASH</h1></div>
       <div class="card" style="padding:14px"><div class="row"><span class="lv">${L.l}</span><div class="sp"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:15px">${rankOf(L.l)}</b><span class="mut" style="font-size:12.5px">${nf(L.into)} / ${nf(L.need)} XP</span></div><div class="bar"><i style="--p:${L.into / L.need * 100}%"></i></div></div></div>
         <div class="lvr"><span>Nivel ${L.l + 1}:</span>${chest(26)}<b>cofre de oro</b><span>y</span>${coin(18)}<b>${nf(lr.coins)}</b>${lr.ex ? `<span>y</span><b>${lr.ex[2]}</b>` : ""}</div></div>
       ${week}${modes}${take}${main}

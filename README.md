@@ -1,6 +1,6 @@
-# Duelo de Bloques
+# ROW CRASH 1vs1
 
-Block Blast 1 contra 1 en tiempo real. Borras líneas, encadenas combos y, cada X puntos, le quitas una línea del campo a tu rival.
+Bloques 1 contra 1 en tiempo real. Borras líneas, encadenas combos y, cada X puntos, le quitas una línea del campo a tu rival.
 
 Juega en https://vcerdan21.github.io/duelo-de-bloques/
 
